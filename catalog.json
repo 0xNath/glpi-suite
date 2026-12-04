@@ -1,0 +1,346 @@
+{
+  "suite": "glpi-suite",
+  "version": "0.1.0",
+  "organization": "0xNath",
+  "homepage": "https://github.com/0xNath/glpi-suite",
+  "glpi_supported_versions": ["11", "12"],
+  "php_min_version": "8.2",
+  "projects": [
+    {
+      "name": "glpi-realtime",
+      "plugin_key": "realtime",
+      "plugin_subdir": "plugin",
+      "repo_url": "https://github.com/0xNath/glpi-realtime",
+      "latest_tag": "v0.10.0",
+      "license": "GPL-3.0-or-later",
+      "stack": ["Rust", "PHP 8.2+", "TypeScript", "Valkey"],
+      "glpi_compatibility": ["11", "12"],
+      "has_server": true,
+      "summary": "Rust WebSocket server and GLPI plugin providing live presence, typing indicators, Shared drafts v2 (multi-drafts, handoff, images), live timelines, per-module toggles, and Prometheus/Dynatrace latency metrics.",
+      "integrations": ["glpi-hive", "glpi-agent-rs", "glpi-warroom", "glpi-wallboard", "glpi-csat-pulse", "glpi-siem-bridge"],
+      "security": {
+        "strict_csp": true,
+        "secured_configs": true,
+        "csrf_compliant_guarded": true,
+        "zero_egress": false,
+        "hitl_gates": false,
+        "compliance": ["ISO-27001", "NIS2"]
+      }
+    },
+    {
+      "name": "glpi-documentaliste",
+      "plugin_key": "documentaliste",
+      "plugin_subdir": "plugins/documentaliste",
+      "repo_url": "https://github.com/0xNath/glpi-documentaliste",
+      "latest_tag": "master",
+      "license": "MIT",
+      "stack": ["PHP 8.2+", "Tesseract OCR"],
+      "glpi_compatibility": ["11", "12"],
+      "has_server": false,
+      "summary": "Zero-egress local OCR and text extraction for attachments and .eml files, Secret/RGPD Guard with 1-click Redact & Submit, GLPIKey-encrypted approvals, and DPO/RSSI compliance dashboard.",
+      "integrations": ["glpi-hive", "glpi-chatbridge", "glpi-siem-bridge", "glpi-warroom"],
+      "security": {
+        "strict_csp": true,
+        "secured_configs": true,
+        "csrf_compliant_guarded": true,
+        "zero_egress": true,
+        "hitl_gates": true,
+        "compliance": ["RGPD", "ISO-27001", "NIS2"]
+      }
+    },
+    {
+      "name": "glpi-hive",
+      "plugin_key": "hive",
+      "plugin_subdir": "plugin",
+      "repo_url": "https://github.com/0xNath/glpi-hive",
+      "latest_tag": "v0.1.0",
+      "license": "GPL-3.0-or-later",
+      "stack": ["Rust", "PHP 8.2+", "Valkey"],
+      "glpi_compatibility": ["11", "12"],
+      "has_server": true,
+      "summary": "Hybrid AI assistant (Ollama/vLLM + cloud) with strict ACL-before-LLM RAG (SMB/NFS & SharePoint Delta), HITL-gated n8n tool-calling, Dynatrace Grail DQL correlation, ticket storm clustering, and FinOps tracking.",
+      "integrations": ["glpi-realtime", "glpi-documentaliste", "glpi-approvalflow", "glpi-agent-rs", "glpi-warroom", "glpi-runbooks", "glpi-siem-bridge"],
+      "security": {
+        "strict_csp": true,
+        "secured_configs": true,
+        "csrf_compliant_guarded": true,
+        "zero_egress": false,
+        "hitl_gates": true,
+        "compliance": ["RGPD", "ISO-27001", "NIS2"]
+      }
+    },
+    {
+      "name": "glpi-agent-rs",
+      "plugin_key": null,
+      "plugin_subdir": null,
+      "repo_url": "https://github.com/0xNath/glpi-agent-rs",
+      "latest_tag": "v0.1.0",
+      "license": "GPL-3.0-or-later",
+      "stack": ["Rust"],
+      "glpi_compatibility": ["11", "12"],
+      "has_server": false,
+      "summary": "Memory-safe Rust clone of GLPI-Agent (#![forbid(unsafe_code)]) delivering native GLPI JSON inventory and a bidirectional WebSocket link for live telemetry and allowlisted read-only on-demand probes.",
+      "integrations": ["glpi-realtime", "glpi-hive", "glpi-cmdb-drift", "glpi-wallboard", "glpi-siem-bridge"],
+      "security": {
+        "strict_csp": false,
+        "secured_configs": false,
+        "csrf_compliant_guarded": false,
+        "zero_egress": false,
+        "hitl_gates": false,
+        "compliance": ["ISO-27001", "NIS2"]
+      }
+    },
+    {
+      "name": "glpi-approvalflow",
+      "plugin_key": "approvalflow",
+      "plugin_subdir": "plugin",
+      "repo_url": "https://github.com/0xNath/glpi-approvalflow",
+      "latest_tag": "v0.1.0",
+      "license": "GPL-3.0-or-later",
+      "stack": ["PHP 8.2+", "JavaScript"],
+      "glpi_compatibility": ["11", "12"],
+      "has_server": false,
+      "summary": "Graphical algorithmic DAG approval workflow engine with AI designer integration (glpi-hive) for Tickets, Changes, Projects, and Forms.",
+      "integrations": ["glpi-hive", "glpi-changeguard", "glpi-onboarding", "glpi-siem-bridge"],
+      "security": {
+        "strict_csp": true,
+        "secured_configs": true,
+        "csrf_compliant_guarded": true,
+        "zero_egress": false,
+        "hitl_gates": true,
+        "compliance": ["ISO-27001", "NIS2"]
+      }
+    },
+    {
+      "name": "glpi-vault",
+      "plugin_key": "vault",
+      "plugin_subdir": "plugin",
+      "repo_url": "https://github.com/0xNath/glpi-vault",
+      "latest_tag": "v0.1.0",
+      "license": "GPL-3.0-or-later",
+      "stack": ["PHP 8.2+"],
+      "glpi_compatibility": ["11", "12"],
+      "has_server": false,
+      "summary": "AEAD burn-after-reading ephemeral secret sharing ensuring zero plaintext credentials ever persist in tickets, databases, or logs.",
+      "integrations": ["glpi-onboarding", "glpi-warroom", "glpi-siem-bridge"],
+      "security": {
+        "strict_csp": true,
+        "secured_configs": true,
+        "csrf_compliant_guarded": true,
+        "zero_egress": true,
+        "hitl_gates": false,
+        "compliance": ["RGPD", "ISO-27001", "NIS2"]
+      }
+    },
+    {
+      "name": "glpi-warroom",
+      "plugin_key": "warroom",
+      "plugin_subdir": "plugin",
+      "repo_url": "https://github.com/0xNath/glpi-warroom",
+      "latest_tag": "v0.1.0",
+      "license": "GPL-3.0-or-later",
+      "stack": ["PHP 8.2+"],
+      "glpi_compatibility": ["11", "12"],
+      "has_server": false,
+      "summary": "Major incident crisis room, business service status page, Self-Service SEV1 banner and ticket deflection, and redacted post-mortem generation.",
+      "integrations": ["glpi-realtime", "glpi-hive", "glpi-oncall", "glpi-chatbridge", "glpi-wallboard", "glpi-documentaliste", "glpi-siem-bridge"],
+      "security": {
+        "strict_csp": true,
+        "secured_configs": true,
+        "csrf_compliant_guarded": true,
+        "zero_egress": false,
+        "hitl_gates": false,
+        "compliance": ["ISO-27001", "NIS2"]
+      }
+    },
+    {
+      "name": "glpi-chatbridge",
+      "plugin_key": "chatbridge",
+      "plugin_subdir": "plugin",
+      "repo_url": "https://github.com/0xNath/glpi-chatbridge",
+      "latest_tag": "v0.1.0",
+      "license": "GPL-3.0-or-later",
+      "stack": ["PHP 8.2+"],
+      "glpi_compatibility": ["11", "12"],
+      "has_server": false,
+      "summary": "Bidirectional Microsoft Teams, Mattermost, and Slack bridge enforcing a strict private-never-leaks-to-public invariant and automatic secret redaction.",
+      "integrations": ["glpi-documentaliste", "glpi-warroom", "glpi-oncall", "glpi-siem-bridge"],
+      "security": {
+        "strict_csp": true,
+        "secured_configs": true,
+        "csrf_compliant_guarded": true,
+        "zero_egress": false,
+        "hitl_gates": false,
+        "compliance": ["RGPD", "ISO-27001", "NIS2"]
+      }
+    },
+    {
+      "name": "glpi-runbooks",
+      "plugin_key": "runbooks",
+      "plugin_subdir": "plugin",
+      "repo_url": "https://github.com/0xNath/glpi-runbooks",
+      "latest_tag": "v0.1.0",
+      "license": "GPL-3.0-or-later",
+      "stack": ["PHP 8.2+"],
+      "glpi_compatibility": ["11", "12"],
+      "has_server": false,
+      "summary": "Interactive operational checklists with structured inputs and HITL-gated HMAC-signed n8n remediation actions.",
+      "integrations": ["glpi-hive", "glpi-warroom", "glpi-changeguard", "glpi-siem-bridge"],
+      "security": {
+        "strict_csp": true,
+        "secured_configs": true,
+        "csrf_compliant_guarded": true,
+        "zero_egress": false,
+        "hitl_gates": true,
+        "compliance": ["ISO-27001", "NIS2"]
+      }
+    },
+    {
+      "name": "glpi-wallboard",
+      "plugin_key": "wallboard",
+      "plugin_subdir": "plugin",
+      "repo_url": "https://github.com/0xNath/glpi-wallboard",
+      "latest_tag": "v0.1.0",
+      "license": "GPL-3.0-or-later",
+      "stack": ["PHP 8.2+"],
+      "glpi_compatibility": ["11", "12"],
+      "has_server": false,
+      "summary": "Dark-mode strict-CSP TV NOC wallboard with HMAC kiosk tokens, IP/CIDR allowlist, and live incident/SLA/agent telemetry tiles.",
+      "integrations": ["glpi-realtime", "glpi-warroom", "glpi-oncall", "glpi-agent-rs", "glpi-csat-pulse", "glpi-siem-bridge"],
+      "security": {
+        "strict_csp": true,
+        "secured_configs": true,
+        "csrf_compliant_guarded": true,
+        "zero_egress": true,
+        "hitl_gates": false,
+        "compliance": ["ISO-27001", "NIS2"]
+      }
+    },
+    {
+      "name": "glpi-oncall",
+      "plugin_key": "oncall",
+      "plugin_subdir": "plugin",
+      "repo_url": "https://github.com/0xNath/glpi-oncall",
+      "latest_tag": "v0.1.0",
+      "license": "GPL-3.0-or-later",
+      "stack": ["PHP 8.2+"],
+      "glpi_compatibility": ["11", "12"],
+      "has_server": false,
+      "summary": "DST-safe on-call rotations, overrides, public holidays, multi-step P1 escalations, and structured shift handover.",
+      "integrations": ["glpi-warroom", "glpi-chatbridge", "glpi-wallboard", "glpi-siem-bridge"],
+      "security": {
+        "strict_csp": true,
+        "secured_configs": true,
+        "csrf_compliant_guarded": true,
+        "zero_egress": false,
+        "hitl_gates": false,
+        "compliance": ["ISO-27001", "NIS2"]
+      }
+    },
+    {
+      "name": "glpi-siem-bridge",
+      "plugin_key": "siembridge",
+      "plugin_subdir": "plugin",
+      "repo_url": "https://github.com/0xNath/glpi-siem-bridge",
+      "latest_tag": "v0.1.0",
+      "license": "GPL-3.0-or-later",
+      "stack": ["PHP 8.2+"],
+      "glpi_compatibility": ["11", "12"],
+      "has_server": false,
+      "summary": "Unified NIS2 and ISO-27001 audit schema with unconditional SecretScrubber and JSON, CEF, RFC 5424 Syslog, and Dynatrace Grail sinks.",
+      "integrations": ["glpi-realtime", "glpi-documentaliste", "glpi-hive", "glpi-approvalflow", "glpi-vault", "glpi-warroom", "glpi-chatbridge", "glpi-runbooks", "glpi-wallboard", "glpi-oncall", "glpi-changeguard", "glpi-cmdb-drift", "glpi-onboarding", "glpi-csat-pulse"],
+      "security": {
+        "strict_csp": true,
+        "secured_configs": true,
+        "csrf_compliant_guarded": true,
+        "zero_egress": false,
+        "hitl_gates": false,
+        "compliance": ["RGPD", "ISO-27001", "NIS2"]
+      }
+    },
+    {
+      "name": "glpi-changeguard",
+      "plugin_key": "changeguard",
+      "plugin_subdir": "plugin",
+      "repo_url": "https://github.com/0xNath/glpi-changeguard",
+      "latest_tag": "v0.1.0",
+      "license": "GPL-3.0-or-later",
+      "stack": ["PHP 8.2+"],
+      "glpi_compatibility": ["11", "12"],
+      "has_server": false,
+      "summary": "Change freeze windows, CI collision detector, deterministic 0-100 risk scorer, CAB dossier generator, and audited emergency waivers.",
+      "integrations": ["glpi-approvalflow", "glpi-cmdb-drift", "glpi-runbooks", "glpi-siem-bridge"],
+      "security": {
+        "strict_csp": true,
+        "secured_configs": true,
+        "csrf_compliant_guarded": true,
+        "zero_egress": true,
+        "hitl_gates": true,
+        "compliance": ["ISO-27001", "NIS2"]
+      }
+    },
+    {
+      "name": "glpi-cmdb-drift",
+      "plugin_key": "cmdbdrift",
+      "plugin_subdir": "plugin",
+      "repo_url": "https://github.com/0xNath/glpi-cmdb-drift",
+      "latest_tag": "v0.1.0",
+      "license": "GPL-3.0-or-later",
+      "stack": ["PHP 8.2+"],
+      "glpi_compatibility": ["11", "12"],
+      "has_server": false,
+      "summary": "CMDB vs Dynatrace and glpi-agent-rs configuration drift and Shadow IT detection with a Business Service Impact Map.",
+      "integrations": ["glpi-agent-rs", "glpi-changeguard", "glpi-warroom", "glpi-siem-bridge"],
+      "security": {
+        "strict_csp": true,
+        "secured_configs": true,
+        "csrf_compliant_guarded": true,
+        "zero_egress": false,
+        "hitl_gates": false,
+        "compliance": ["ISO-27001", "NIS2"]
+      }
+    },
+    {
+      "name": "glpi-onboarding",
+      "plugin_key": "onboarding",
+      "plugin_subdir": "plugin",
+      "repo_url": "https://github.com/0xNath/glpi-onboarding",
+      "latest_tag": "v0.1.0",
+      "license": "GPL-3.0-or-later",
+      "stack": ["PHP 8.2+"],
+      "glpi_compatibility": ["11", "12"],
+      "has_server": false,
+      "summary": "HR Arrivals, Departures, and Mobility lifecycle orchestrator featuring reusable blueprints, zero-plaintext vault handoff, approval gates, and signed n8n webhooks.",
+      "integrations": ["glpi-vault", "glpi-approvalflow", "glpi-runbooks", "glpi-siem-bridge"],
+      "security": {
+        "strict_csp": true,
+        "secured_configs": true,
+        "csrf_compliant_guarded": true,
+        "zero_egress": false,
+        "hitl_gates": true,
+        "compliance": ["RGPD", "ISO-27001", "NIS2"]
+      }
+    },
+    {
+      "name": "glpi-csat-pulse",
+      "plugin_key": "csatpulse",
+      "plugin_subdir": "plugin",
+      "repo_url": "https://github.com/0xNath/glpi-csat-pulse",
+      "latest_tag": "v0.1.0",
+      "license": "GPL-3.0-or-later",
+      "stack": ["PHP 8.2+"],
+      "glpi_compatibility": ["11", "12"],
+      "has_server": false,
+      "summary": "One-click HMAC ticket satisfaction micro-surveys, offline FR/EN sentiment scoring, and VIP/negative-streak weak-signal live alerts.",
+      "integrations": ["glpi-realtime", "glpi-wallboard", "glpi-chatbridge", "glpi-siem-bridge"],
+      "security": {
+        "strict_csp": true,
+        "secured_configs": true,
+        "csrf_compliant_guarded": true,
+        "zero_egress": true,
+        "hitl_gates": false,
+        "compliance": ["RGPD", "ISO-27001"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+# =============================================================================
+# glpi-suite — All-in-One GLPI 12 Demo & Evaluation Stack
+# =============================================================================
+# Rootless Podman Compose & Docker Compose compatible (no privileged ports).
+#
+# Quickstart:
+#   1. cp .env.example .env && $EDITOR .env   # replace all CHANGE_ME_* values
+#   2. ./scripts/fetch-plugins.sh             # populate ./plugins/
+#   3. podman compose up -d                   # core stack (GLPI + Realtime + Hive)
+#   4. podman compose --profile ai up -d      # add local Ollama LLM
+#   5. podman compose --profile agent up -d   # add glpi-agent-rs demo daemon
+#
+# Do NOT expose this demo stack directly to the internet; see
+# docs/deployment-guide.md for TLS reverse-proxy and Valkey ACL hardening.
+# =============================================================================
+
+name: glpi-suite
+
+services:
+  db:
+    image: ${MARIADB_IMAGE:-docker.io/library/mariadb:11.8}
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?set MARIADB_ROOT_PASSWORD in .env}
+      MARIADB_DATABASE: ${GLPI_DB_NAME:-glpi}
+      MARIADB_USER: ${GLPI_DB_USER:-glpi}
+      MARIADB_PASSWORD: ${GLPI_DB_PASSWORD:?set GLPI_DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  valkey:
+    image: ${VALKEY_IMAGE:-docker.io/valkey/valkey:9.0}
+    command: ["valkey-server", "/etc/valkey/valkey.conf"]
+    volumes:
+      - ./config/valkey.conf:/etc/valkey/valkey.conf:ro
+      - valkey-data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  glpi:
+    image: ${GLPI_IMAGE:-docker.io/glpi/glpi:12.0}
+    ports:
+      - "127.0.0.1:${GLPI_HTTP_PORT:-8080}:80"
+    environment:
+      GLPI_DB_HOST: db
+      GLPI_DB_PORT: "3306"
+      GLPI_DB_NAME: ${GLPI_DB_NAME:-glpi}
+      GLPI_DB_USER: ${GLPI_DB_USER:-glpi}
+      GLPI_DB_PASSWORD: ${GLPI_DB_PASSWORD:?set GLPI_DB_PASSWORD in .env}
+    volumes:
+      - glpi-data:/var/glpi
+      - ./plugins:/var/www/glpi/plugins:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1/status.php || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  glpi-realtime:
+    image: ${GLPI_REALTIME_IMAGE:-ghcr.io/0xnath/glpi-realtime:v0.10.0}
+    ports:
+      - "127.0.0.1:${GLPI_REALTIME_PORT:-8081}:8090"
+    environment:
+      GLPI_RT_VALKEY__URL: "redis://valkey:6379/0"
+      GLPI_RT_SECURITY__ALLOWED_ORIGINS: '["${GLPI_PUBLIC_ORIGIN:-http://localhost:8080}"]'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/glpi-realtime", "--healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  glpi-hive:
+    image: ${GLPI_HIVE_IMAGE:-ghcr.io/0xnath/glpi-hive:v0.1.0}
+    ports:
+      - "127.0.0.1:${GLPI_HIVE_PORT:-8082}:8082"
+    environment:
+      GLPI_HIVE_VALKEY__URL: "redis://valkey:6379/6"
+      GLPI_HIVE_VALKEY__USERNAME: "rt-ai"
+      GLPI_HIVE_VALKEY__PASSWORD: ${HIVE_VALKEY_PASSWORD:?set HIVE_VALKEY_PASSWORD in .env}
+      GLPI_HIVE_VALKEY__QUEUE_KEY: "ai:jobs"
+      GLPI_HIVE_REALTIME__ENABLED: "true"
+      GLPI_HIVE_ROUTING__FORCE_LOCAL_FOR_RESTRICTED: "true"
+      GLPI_HIVE_ROUTING__FORCE_LOCAL_FOR_EMBEDDINGS: "true"
+      GLPI_HIVE_LLM__BASE_URL: "${HIVE_LLM_BASE_URL:-http://ollama:11434/v1}"
+      GLPI_HIVE_LLM__MODEL: "${HIVE_LLM_MODEL:-llama3.2}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/glpi-hive", "--check"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  ollama:
+    image: ${OLLAMA_IMAGE:-docker.io/ollama/ollama:0.5.7}
+    profiles: ["ai"]
+    ports:
+      - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  glpi-agent-rs:
+    image: ${GLPI_AGENT_RS_IMAGE:-ghcr.io/0xnath/glpi-agent-rs:v0.1.0}
+    profiles: ["agent"]
+    environment:
+      GLPI_AGENT_GLPI__SERVER_URL: "http://glpi/front/inventory.php"
+      GLPI_AGENT_REALTIME__WS_URL: "ws://glpi-realtime:8090/ws/agent"
+      GLPI_AGENT_AGENT__TOKEN: ${GLPI_AGENT_TOKEN:?set GLPI_AGENT_TOKEN in .env}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      glpi:
+        condition: service_healthy
+      glpi-realtime:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/glpi-agent-rs", "--version"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  valkey-data:
+  glpi-data:
+  ollama-data:

@@ -1,0 +1,19 @@
+# Local environment and secrets
+.env
+.env.local
+
+# Fetched GLPI plugins for the demo stack
+plugins/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.venv/
