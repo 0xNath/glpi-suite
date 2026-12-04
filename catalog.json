@@ -1,6 +1,6 @@
 {
   "suite": "glpi-suite",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "organization": "0xNath",
   "homepage": "https://github.com/0xNath/glpi-suite",
   "glpi_supported_versions": ["11", "12"],
@@ -95,7 +95,7 @@
       "plugin_key": null,
       "plugin_subdir": null,
       "repo_url": "https://github.com/0xNath/glpi-agent-rs",
-      "latest_tag": "v0.3.1",
+      "latest_tag": "v0.4.0",
       "license": "GPL-3.0-or-later",
       "stack": ["Rust"],
       "glpi_compatibility": ["11", "12"],

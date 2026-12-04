@@ -1,6 +1,6 @@
 # Compatibility & Security Matrix
 
-This document summarizes runtime compatibility, plugin keys, packaging layouts, and security invariants across all 16 repositories in `glpi-suite` (`v0.2.1`).
+This document summarizes runtime compatibility, plugin keys, packaging layouts, and security invariants across all 16 repositories in `glpi-suite` (`v0.2.2`).
 
 ## Runtime & Packaging Matrix
 
@@ -9,7 +9,7 @@ This document summarizes runtime compatibility, plugin keys, packaging layouts, 
 | `glpi-realtime` | `realtime` | `plugin/` | `v0.10.0` | 11 \| 12 | 8.2 | Yes (`glpi-realtime`) | GPL-3.0-or-later |
 | `glpi-documentaliste` | `documentaliste` | `plugins/documentaliste/` | `v0.1.0` | 11 \| 12 | 8.2 | No (Tesseract optional) | MIT |
 | `glpi-hive` | `hive` | `plugin/` | `v0.3.1` | 11 \| 12 | 8.2 | Yes (`glpi-hive`) | GPL-3.0-or-later |
-| `glpi-agent-rs` | *(standalone)* | *(none)* | `v0.3.1` | 11 \| 12 | N/A | Yes (`glpi-agent-rs`) | GPL-3.0-or-later |
+| `glpi-agent-rs` | *(standalone)* | *(none)* | `v0.4.0` | 11 \| 12 | N/A | Yes (`glpi-agent-rs`) | GPL-3.0-or-later |
 | `glpi-approvalflow` | `approvalflow` | `plugin/` | `v0.2.0` | 11 \| 12 | 8.2 | No | GPL-3.0-or-later |
 | `glpi-vault` | `vault` | `plugin/` | `v0.2.0` | 11 \| 12 | 8.2 | No | GPL-3.0-or-later |
 | `glpi-warroom` | `warroom` | `plugin/` | `v0.2.0` | 11 \| 12 | 8.2 | No | GPL-3.0-or-later |

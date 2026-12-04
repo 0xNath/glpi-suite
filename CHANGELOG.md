@@ -2,6 +2,11 @@
 
 All notable changes to `glpi-suite` are documented in this file.
 
+## [0.2.2] - 2026-12-04
+
+### Changed
+- Bumped `glpi-agent-rs` to `v0.4.0` (dual-mode GLPI + native `ferrum-itsm` HMAC CMDB telemetry protocol, published `amd64`/`arm64` `.tar.gz` and `.deb` packages) across `catalog.json`, `compose.yaml`, `.env.example`, `README.md`, `docs/compatibility-matrix.md`, and `docs/security-posture.md`.
+
 ## [0.2.1] - 2026-12-04
 
 ### Changed

@@ -1,6 +1,6 @@
 # Security & Compliance Posture
 
-This document consolidates the security architecture, automated CI invariants, and regulatory compliance mapping across all 16 repositories in `glpi-suite` (`v0.2.1`).
+This document consolidates the security architecture, automated CI invariants, and regulatory compliance mapping across all 16 repositories in `glpi-suite` (`v0.2.2`).
 
 ---
 
@@ -32,8 +32,8 @@ This document consolidates the security architecture, automated CI invariants, a
 - Retrieval-Augmented Generation (BM25 + RRF hybrid RAG) and the Rust ACL-scoped cache enforce GLPI entity, group, and profile ACLs **before** any chunk enters an LLM prompt.
 
 ### Memory-Safe Rust Daemons & Hardened Containers
-- `glpi-realtime` (`v0.10.0`), `glpi-hive` (`v0.3.1`), and `glpi-agent-rs` (`v0.3.1`) all compile with `#![forbid(unsafe_code)]`.
-- `glpi-agent-rs` (`v0.3.1`) supports mutual TLS (mTLS), ships a PEM certificate expiry watchdog, exposes **no remote shell** (only typed read-only probes including `/sys/block` and UDP sockets), and builds into a distroless non-root container (`UID 65532`, `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`).
+- `glpi-realtime` (`v0.10.0`), `glpi-hive` (`v0.3.1`), and `glpi-agent-rs` (`v0.4.0`) all compile with `#![forbid(unsafe_code)]`.
+- `glpi-agent-rs` (`v0.4.0`) supports mutual TLS (mTLS), dual-mode GLPI + native `ferrum-itsm` HMAC telemetry, ships a PEM certificate expiry watchdog, exposes **no remote shell** (only typed read-only probes including `/sys/block` and UDP sockets), and builds into a distroless non-root container (`UID 65532`, `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`).
 - `glpi-realtime` provides zero-PII client diagnostics/RTT telemetry and graceful drain via `/readyz`.
 
 ### Human-in-the-Loop (HITL) Gates & Unconditional Secret Scrubbing

@@ -12,7 +12,7 @@
 #
 # Local hardened Containerfile builds (when sibling repos are checked out):
 #   podman build -t ghcr.io/0xnath/glpi-hive:v0.3.1 -f ../glpi-hive/server/Containerfile ../glpi-hive/server
-#   podman build -t ghcr.io/0xnath/glpi-agent-rs:v0.3.1 -f ../glpi-agent-rs/Containerfile ../glpi-agent-rs
+#   podman build -t ghcr.io/0xnath/glpi-agent-rs:v0.4.0 -f ../glpi-agent-rs/Containerfile ../glpi-agent-rs
 #
 # Do NOT expose this demo stack directly to the internet; see
 # docs/deployment-guide.md for TLS reverse-proxy and Valkey ACL hardening.
@@ -150,7 +150,7 @@ services:
 
   glpi-agent-rs:
     # Hardened image built from glpi-agent-rs/Containerfile (distroless non-root UID 65532).
-    image: ${GLPI_AGENT_RS_IMAGE:-ghcr.io/0xnath/glpi-agent-rs:v0.3.1}
+    image: ${GLPI_AGENT_RS_IMAGE:-ghcr.io/0xnath/glpi-agent-rs:v0.4.0}
     profiles: ["agent"]
     environment:
       GLPI_AGENT_GLPI__SERVER_URL: "http://glpi/front/inventory.php"
