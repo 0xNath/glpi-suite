@@ -3,9 +3,10 @@
 # for mounting into the GLPI 12 demo container in compose.yaml.
 #
 # Usage:
-#   ./scripts/fetch-plugins.sh                     # fetch all 15 GLPI plugins
+#   ./scripts/fetch-plugins.sh                     # fetch all 15 GLPI plugins at pinned tags
 #   ./scripts/fetch-plugins.sh realtime hive vault # fetch selected plugin keys
-#   ./scripts/fetch-plugins.sh --list              # list available plugin keys
+#   REF=master ./scripts/fetch-plugins.sh          # override all refs with master (or any branch/tag)
+#   ./scripts/fetch-plugins.sh --list              # list available plugin keys & effective refs
 
 set -euo pipefail
 
@@ -13,31 +14,43 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 PLUGINS_DIR="${PLUGINS_DIR:-${REPO_ROOT}/plugins}"
 ORG_BASE_URL="${ORG_BASE_URL:-https://github.com/0xNath}"
+REF_OVERRIDE="${REF:-}"
 
 # Format: "<plugin_key>|<repo_name>|<git_ref>|<plugin_subdir>"
+# Kept strictly in sync with catalog.json (enforced by scripts/validate.py).
 declare -a PLUGIN_SPECS=(
   "realtime|glpi-realtime|v0.10.0|plugin"
-  "documentaliste|glpi-documentaliste|master|plugins/documentaliste"
-  "hive|glpi-hive|v0.1.0|plugin"
-  "approvalflow|glpi-approvalflow|v0.1.0|plugin"
-  "vault|glpi-vault|v0.1.0|plugin"
-  "warroom|glpi-warroom|v0.1.0|plugin"
-  "chatbridge|glpi-chatbridge|v0.1.0|plugin"
-  "runbooks|glpi-runbooks|v0.1.0|plugin"
-  "wallboard|glpi-wallboard|v0.1.0|plugin"
-  "oncall|glpi-oncall|v0.1.0|plugin"
-  "siembridge|glpi-siem-bridge|v0.1.0|plugin"
-  "changeguard|glpi-changeguard|v0.1.0|plugin"
-  "cmdbdrift|glpi-cmdb-drift|v0.1.0|plugin"
-  "onboarding|glpi-onboarding|v0.1.0|plugin"
-  "csatpulse|glpi-csat-pulse|v0.1.0|plugin"
+  "documentaliste|glpi-documentaliste|v0.1.0|plugins/documentaliste"
+  "hive|glpi-hive|v0.3.0|plugin"
+  "approvalflow|glpi-approvalflow|v0.2.0|plugin"
+  "vault|glpi-vault|v0.2.0|plugin"
+  "warroom|glpi-warroom|v0.2.0|plugin"
+  "chatbridge|glpi-chatbridge|v0.2.0|plugin"
+  "runbooks|glpi-runbooks|v0.2.0|plugin"
+  "wallboard|glpi-wallboard|v0.2.0|plugin"
+  "oncall|glpi-oncall|v0.2.0|plugin"
+  "siembridge|glpi-siem-bridge|v0.2.0|plugin"
+  "changeguard|glpi-changeguard|v0.2.0|plugin"
+  "cmdbdrift|glpi-cmdb-drift|v0.2.0|plugin"
+  "onboarding|glpi-onboarding|v0.2.0|plugin"
+  "csatpulse|glpi-csat-pulse|v0.2.0|plugin"
 )
+
+resolve_ref() {
+  local default_ref="$1"
+  if [[ -n "${REF_OVERRIDE}" ]]; then
+    printf '%s' "${REF_OVERRIDE}"
+  else
+    printf '%s' "${default_ref}"
+  fi
+}
 
 list_plugins() {
   printf '%-16s %-22s %-10s %s\n' "PLUGIN_KEY" "REPOSITORY" "REF" "SUBDIR"
   for spec in "${PLUGIN_SPECS[@]}"; do
     IFS='|' read -r key repo ref subdir <<< "${spec}"
-    printf '%-16s %-22s %-10s %s\n' "${key}" "${repo}" "${ref}" "${subdir}"
+    effective_ref="$(resolve_ref "${ref}")"
+    printf '%-16s %-22s %-10s %s\n' "${key}" "${repo}" "${effective_ref}" "${subdir}"
   done
 }
 
@@ -84,12 +97,13 @@ for spec in "${PLUGIN_SPECS[@]}"; do
     continue
   fi
 
+  effective_ref="$(resolve_ref "${ref}")"
   dest="${PLUGINS_DIR}/${key}"
   url="${ORG_BASE_URL}/${repo}.git"
   clone_dir="${TMP_DIR}/${repo}"
 
-  echo "==> Fetching ${repo} (${ref}) -> plugins/${key}"
-  git clone --depth 1 --branch "${ref}" --quiet "${url}" "${clone_dir}"
+  echo "==> Fetching ${repo} (${effective_ref}) -> plugins/${key}"
+  git clone --depth 1 --branch "${effective_ref}" --quiet "${url}" "${clone_dir}"
 
   src="${clone_dir}/${subdir}"
   if [[ ! -d "${src}" ]]; then

@@ -5,10 +5,14 @@
 #
 # Quickstart:
 #   1. cp .env.example .env && $EDITOR .env   # replace all CHANGE_ME_* values
-#   2. ./scripts/fetch-plugins.sh             # populate ./plugins/
+#   2. ./scripts/fetch-plugins.sh             # populate ./plugins/ (pinned tags)
 #   3. podman compose up -d                   # core stack (GLPI + Realtime + Hive)
 #   4. podman compose --profile ai up -d      # add local Ollama LLM
 #   5. podman compose --profile agent up -d   # add glpi-agent-rs demo daemon
+#
+# Local hardened Containerfile builds (when sibling repos are checked out):
+#   podman build -t ghcr.io/0xnath/glpi-hive:v0.3.0 -f ../glpi-hive/server/Containerfile ../glpi-hive/server
+#   podman build -t ghcr.io/0xnath/glpi-agent-rs:v0.3.0 -f ../glpi-agent-rs/Containerfile ../glpi-agent-rs
 #
 # Do NOT expose this demo stack directly to the internet; see
 # docs/deployment-guide.md for TLS reverse-proxy and Valkey ACL hardening.
@@ -100,7 +104,8 @@ services:
     restart: unless-stopped
 
   glpi-hive:
-    image: ${GLPI_HIVE_IMAGE:-ghcr.io/0xnath/glpi-hive:v0.1.0}
+    # Hardened image built from glpi-hive/server/Containerfile (distroless non-root).
+    image: ${GLPI_HIVE_IMAGE:-ghcr.io/0xnath/glpi-hive:v0.3.0}
     ports:
       - "127.0.0.1:${GLPI_HIVE_PORT:-8082}:8082"
     environment:
@@ -144,7 +149,8 @@ services:
     restart: unless-stopped
 
   glpi-agent-rs:
-    image: ${GLPI_AGENT_RS_IMAGE:-ghcr.io/0xnath/glpi-agent-rs:v0.1.0}
+    # Hardened image built from glpi-agent-rs/Containerfile (distroless non-root UID 65532).
+    image: ${GLPI_AGENT_RS_IMAGE:-ghcr.io/0xnath/glpi-agent-rs:v0.3.0}
     profiles: ["agent"]
     environment:
       GLPI_AGENT_GLPI__SERVER_URL: "http://glpi/front/inventory.php"
