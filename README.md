@@ -28,8 +28,8 @@ Modern IT Service Management (ITSM) and IT Operations teams running **GLPI 11 an
 |---|---|---|---|---|
 | 1 | [glpi-realtime](https://github.com/0xNath/glpi-realtime) | `v0.10.0` | Rust, PHP 8.2+, TypeScript, Valkey | Rust WebSocket server + live presence, typing indicators, Shared drafts v2 (modular drafts, handoff, images), zero-PII client diagnostics/RTT, graceful drain `/readyz`, live timelines, per-module toggles, Prometheus/Dynatrace latency metrics |
 | 2 | [glpi-documentaliste](https://github.com/0xNath/glpi-documentaliste) | `v0.1.0` | PHP 8.2+, Tesseract OCR | Zero-egress local OCR/text extraction, `.eml` parser, hardened Secret/RGPD Guard, 1-click Redact & Submit, `GLPIKey`-encrypted approvals & DPO/RSSI CSV compliance dashboard |
-| 3 | [glpi-hive](https://github.com/0xNath/glpi-hive) | `v0.3.0` | Rust, PHP 8.2+, Valkey | Hybrid AI assistant (Ollama/vLLM + cloud) with Tabler AI Copilot SSE, FinOps reporting, Rust ACL-scoped cache, BM25+RRF RAG, Sovereign Lock circuit breaker, `/metrics`, HITL n8n tool-calling & Dynatrace Grail DQL |
-| 4 | [glpi-agent-rs](https://github.com/0xNath/glpi-agent-rs) | `v0.3.0` | Rust | Memory-safe Rust clone of GLPI-Agent (`#![forbid(unsafe_code)]`), native GLPI JSON inventory + WS live telemetry, `/sys/block`, UDP probes, PEM cert watchdog, mTLS, distroless `Containerfile` & `.deb` packager |
+| 3 | [glpi-hive](https://github.com/0xNath/glpi-hive) | `v0.3.1` | Rust, PHP 8.2+, Valkey | Hybrid AI assistant (Ollama/vLLM + cloud) with Tabler AI Copilot SSE, FinOps reporting, Rust ACL-scoped cache, BM25+RRF RAG, Sovereign Lock circuit breaker, `/metrics`, HITL n8n tool-calling & Dynatrace Grail DQL |
+| 4 | [glpi-agent-rs](https://github.com/0xNath/glpi-agent-rs) | `v0.3.1` | Rust | Memory-safe Rust clone of GLPI-Agent (`#![forbid(unsafe_code)]`), native GLPI JSON inventory + WS live telemetry, `/sys/block`, UDP probes, PEM cert watchdog, mTLS, distroless `Containerfile` & `.deb` packager |
 | 5 | [glpi-approvalflow](https://github.com/0xNath/glpi-approvalflow) | `v0.2.0` | PHP 8.2+, JavaScript | Graphical algorithmic DAG approval workflow engine with dry-run simulator, AI designer (`glpi-hive`), and permanent `security-and-csp` CI gate for Tickets, Changes, Projects & Forms |
 | 6 | [glpi-vault](https://github.com/0xNath/glpi-vault) | `v0.2.0` | PHP 8.2+ | AEAD burn-after-reading ephemeral secret sharing workbench (zero plaintext in tickets, databases, or logs) with permanent `security-and-csp` CI gate |
 | 7 | [glpi-warroom](https://github.com/0xNath/glpi-warroom) | `v0.2.0` | PHP 8.2+ | Major incident crisis command center, business service status page, Self-Service SEV1 banner & ticket deflection, redacted post-mortems & permanent `security-and-csp` CI gate |
@@ -131,7 +131,7 @@ See [`docs/security-posture.md`](docs/security-posture.md) for the full complian
 
 ## Quickstart: All-in-One Demo Stack
 
-The included [`compose.yaml`](compose.yaml) runs GLPI 12, MariaDB 11.8, Valkey 9.0, `glpi-realtime` (`v0.10.0`), and `glpi-hive` (`v0.3.0`) using **rootless Podman Compose** (all host ports `>= 1024`, bound to `127.0.0.1`) or **Docker Compose**.
+The included [`compose.yaml`](compose.yaml) runs GLPI 12, MariaDB 11.8, Valkey 9.0, `glpi-realtime` (`v0.10.0`), and `glpi-hive` (`v0.3.1`) using **rootless Podman Compose** (all host ports `>= 1024`, bound to `127.0.0.1`) or **Docker Compose**.
 
 ### 1. Configure Environment Variables
 
@@ -162,7 +162,7 @@ podman compose up -d
 # Optional: include local Ollama LLM (port 11434)
 podman compose --profile ai up -d
 
-# Optional: include glpi-agent-rs v0.3.0 demo daemon
+# Optional: include glpi-agent-rs v0.3.1 demo daemon
 podman compose --profile agent up -d
 ```
 

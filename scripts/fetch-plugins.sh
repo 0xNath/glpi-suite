@@ -21,7 +21,7 @@ REF_OVERRIDE="${REF:-}"
 declare -a PLUGIN_SPECS=(
   "realtime|glpi-realtime|v0.10.0|plugin"
   "documentaliste|glpi-documentaliste|v0.1.0|plugins/documentaliste"
-  "hive|glpi-hive|v0.3.0|plugin"
+  "hive|glpi-hive|v0.3.1|plugin"
   "approvalflow|glpi-approvalflow|v0.2.0|plugin"
   "vault|glpi-vault|v0.2.0|plugin"
   "warroom|glpi-warroom|v0.2.0|plugin"

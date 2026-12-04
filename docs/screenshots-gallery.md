@@ -23,11 +23,11 @@ Every screenshot indexed below was captured from an **authentic running GLPI 12.
 - [Document OCR & `.eml` extraction](https://github.com/0xNath/glpi-documentaliste/blob/v0.1.0/docs/img/document-description.png) — Zero-egress local Tesseract OCR & email parsing
 - [Plugin configuration](https://github.com/0xNath/glpi-documentaliste/blob/v0.1.0/docs/img/config.png) — `GLPIKey`-encrypted settings & zero-egress toggles
 
-### 3. `glpi-hive` (`v0.3.0`)
+### 3. `glpi-hive` (`v0.3.1`)
 
-- [Tabler AI Copilot (SSE)](https://github.com/0xNath/glpi-hive/blob/v0.3.0/docs/img/copilot.png) — Live streaming hybrid AI copilot with ACL-before-LLM RAG citations
-- [FinOps & Token Accounting Dashboard](https://github.com/0xNath/glpi-hive/blob/v0.3.0/docs/img/finops.png) — Per-entity token quotas, cost tracking & CSV export
-- [Hybrid AI & Sovereign Lock configuration](https://github.com/0xNath/glpi-hive/blob/v0.3.0/docs/img/config.png) — Local Ollama/vLLM routing, Sovereign Lock circuit breaker & Valkey `rt-ai` settings
+- [Tabler AI Copilot (SSE)](https://github.com/0xNath/glpi-hive/blob/v0.3.1/docs/img/copilot.png) — Live streaming hybrid AI copilot with ACL-before-LLM RAG citations
+- [FinOps & Token Accounting Dashboard](https://github.com/0xNath/glpi-hive/blob/v0.3.1/docs/img/finops.png) — Per-entity token quotas, cost tracking & CSV export
+- [Hybrid AI & Sovereign Lock configuration](https://github.com/0xNath/glpi-hive/blob/v0.3.1/docs/img/config.png) — Local Ollama/vLLM routing, Sovereign Lock circuit breaker & Valkey `rt-ai` settings
 
 ---
 

@@ -1,6 +1,6 @@
 # Security & Compliance Posture
 
-This document consolidates the security architecture, automated CI invariants, and regulatory compliance mapping across all 16 repositories in `glpi-suite` (`v0.2.0`).
+This document consolidates the security architecture, automated CI invariants, and regulatory compliance mapping across all 16 repositories in `glpi-suite` (`v0.2.1`).
 
 ---
 
@@ -8,7 +8,7 @@ This document consolidates the security architecture, automated CI invariants, a
 
 ### Strict Content Security Policy (CSP) & Permanent `security-and-csp` CI Gates
 - Every browser-facing plugin in `glpi-suite` operates under `script-src 'self'` and `style-src 'self'` with **zero inline `<script>` tags**, **zero inline `on*=` event handlers**, **zero inline `style=` attributes** where prohibited, and **zero `eval` / `new Function`**.
-- All 12 enterprise plugins (`v0.2.0`) plus `glpi-documentaliste` (`v0.1.0`), `glpi-hive` (`v0.3.0`), and `glpi-realtime` (`v0.10.0`) enforce a permanent **`security-and-csp`** CI gate that fails pull requests automatically if any inline JavaScript, unsafe sink, or raw secret pattern is introduced.
+- All 12 enterprise plugins (`v0.2.0`) plus `glpi-documentaliste` (`v0.1.0`), `glpi-hive` (`v0.3.1`), and `glpi-realtime` (`v0.10.0`) enforce a permanent **`security-and-csp`** CI gate that fails pull requests automatically if any inline JavaScript, unsafe sink, or raw secret pattern is introduced.
 
 ### Encrypted Secrets at Rest (`Hooks::SECURED_CONFIGS`)
 - Every PHP plugin storing API tokens, webhook signing keys, or credentials registers those keys via `Glpi\Plugin\Hooks::SECURED_CONFIGS` so GLPI transparently encrypts them at rest using `GLPIKey` (`config/glpicrypt.key`).
@@ -27,13 +27,13 @@ This document consolidates the security architecture, automated CI invariants, a
 - `glpi-vault`, `glpi-wallboard`, `glpi-changeguard`, and `glpi-csat-pulse` also operate with zero external egress by design.
 
 ### Sovereign Lock Circuit Breaker & Valkey ACL Isolation (`glpi-hive`)
-- `glpi-hive` (`v0.3.0`) enforces a **Sovereign Lock** circuit breaker that blocks restricted/confidential payloads from ever being routed to external cloud LLM endpoints, forcing local Ollama/vLLM execution or failing closed.
+- `glpi-hive` (`v0.3.1`) enforces a **Sovereign Lock** circuit breaker that blocks restricted/confidential payloads from ever being routed to external cloud LLM endpoints, forcing local Ollama/vLLM execution or failing closed.
 - At the message-bus layer, `glpi-hive` connects to Valkey 9.0 under a dedicated least-privilege `rt-ai` ACL (`~ai:*`, `~rt:d:*`, `~rt:dl:*`, `&ai:*`, `&rt:dc`) and is explicitly denied `rt:s:*` (user sessions) and `rt:g:*` (access grants).
 - Retrieval-Augmented Generation (BM25 + RRF hybrid RAG) and the Rust ACL-scoped cache enforce GLPI entity, group, and profile ACLs **before** any chunk enters an LLM prompt.
 
 ### Memory-Safe Rust Daemons & Hardened Containers
-- `glpi-realtime` (`v0.10.0`), `glpi-hive` (`v0.3.0`), and `glpi-agent-rs` (`v0.3.0`) all compile with `#![forbid(unsafe_code)]`.
-- `glpi-agent-rs` (`v0.3.0`) supports mutual TLS (mTLS), ships a PEM certificate expiry watchdog, exposes **no remote shell** (only typed read-only probes including `/sys/block` and UDP sockets), and builds into a distroless non-root container (`UID 65532`, `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`).
+- `glpi-realtime` (`v0.10.0`), `glpi-hive` (`v0.3.1`), and `glpi-agent-rs` (`v0.3.1`) all compile with `#![forbid(unsafe_code)]`.
+- `glpi-agent-rs` (`v0.3.1`) supports mutual TLS (mTLS), ships a PEM certificate expiry watchdog, exposes **no remote shell** (only typed read-only probes including `/sys/block` and UDP sockets), and builds into a distroless non-root container (`UID 65532`, `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`).
 - `glpi-realtime` provides zero-PII client diagnostics/RTT telemetry and graceful drain via `/readyz`.
 
 ### Human-in-the-Loop (HITL) Gates & Unconditional Secret Scrubbing

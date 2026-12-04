@@ -2,6 +2,11 @@
 
 All notable changes to `glpi-suite` are documented in this file.
 
+## [0.2.1] - 2026-12-04
+
+### Changed
+- Bumped pinned `glpi-hive` and `glpi-agent-rs` references from `v0.3.0` to `v0.3.1` across `catalog.json`, `scripts/fetch-plugins.sh`, `compose.yaml`, `.env.example`, `README.md`, `docs/compatibility-matrix.md`, `docs/screenshots-gallery.md`, and `docs/security-posture.md` to track the published binary/container release tags (`glpi-hive` `v0.3.1` with `GLPIKey::decrypt()` `SECURED_CONFIGS` fix and `release.yml` artifacts; `glpi-agent-rs` `v0.3.1` with `amd64`/`arm64` `.tar.gz`, `.deb` packages, and `SHA256SUMS`).
+
 ## [0.2.0] - 2026-12-04
 
 ### Added
